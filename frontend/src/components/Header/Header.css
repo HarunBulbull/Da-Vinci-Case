@@ -1,0 +1,40 @@
+.nav-link-animated {
+    position: relative;
+    display: inline-block;
+    text-decoration: none;
+  }
+  
+  .animated-text {
+    display: inline-block;
+  }
+  
+  .animated-char {
+    position: relative;
+    display: inline-block;
+    overflow: hidden;
+  }
+  
+  .char-original,
+  .char-hover {
+    display: inline-block;
+    transition: transform 0.3s ease;
+    transition-delay: var(--delay);
+  }
+  
+  .char-hover {
+    position: absolute;
+    top: 0;
+    left: 0;
+    color: #3b82f6; 
+    transform: translateY(-100%);
+  }
+  
+  .nav-link-animated:hover .char-original {
+    transform: translateY(100%);
+    transition-delay: var(--delay);
+  }
+  
+  .nav-link-animated:hover .char-hover {
+    transform: translateY(0);
+    transition-delay: var(--delay);
+  }
