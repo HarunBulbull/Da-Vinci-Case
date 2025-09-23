@@ -7,7 +7,7 @@ import { useState, useEffect } from 'react';
 import { BiUserPlus } from 'react-icons/bi';
 import Card from '../components/Users/Card';
 
-const UserList = () => {
+const UserList = ({text, setText}: {text: string | null, setText: (text: string | null) => void}) => {
   const [isDeleteModalClosing, setIsDeleteModalClosing] = useState(false);
   const [userToDelete, setUserToDelete] = useState<User | null>(null);
   const [editingUser, setEditingUser] = useState<User | null>(null);
@@ -16,6 +16,7 @@ const UserList = () => {
   const [error, setError] = useState<string | null>(null);
   const [showModal, setShowModal] = useState(false);
   const [users, setUsers] = useState<User[]>([]);
+  const [usersOriginal, setUsersOriginal] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   
   const [formData, setFormData] = useState<CreateUserData>({
@@ -41,6 +42,19 @@ const UserList = () => {
     }
   });
 
+  const filter = () => {
+    if(text && usersOriginal.length > 0) {
+      const filteredUsers = usersOriginal.filter(user => user.name.toLowerCase().includes(text.toLowerCase()));
+      setUsers(filteredUsers);
+    } else {
+      setUsers(usersOriginal);
+    }
+  }
+
+  useEffect(() => {
+    filter();
+  }, [text, usersOriginal]);
+
   useEffect(() => {
     fetchUsers();
   }, []);
@@ -50,6 +64,7 @@ const UserList = () => {
       setLoading(true);
       const data = await apiService.getUsers();
       setUsers(data);
+      setUsersOriginal(data);
       setError(null);
     } catch (err) {
       setError('Kullanıcılar yüklenirken hata oluştu');
@@ -232,6 +247,7 @@ const UserList = () => {
       />
 
       <div className="container flex flex-col gap-4">
+        <input type="text" placeholder="Filtrele" className="w-full p-2 rounded-md border border-gray-500 text-white bg-transparent" value={text || ''} onChange={(e) => setText(e.target.value || null)} />
         <div className="grid lg:grid-cols-3 md:grid-cols-2 grid-cols-1 gap-4">
           {users.map((user, index) => (
             <div key={index} className="fadeInUp" style={{ animationDelay: `${(index * 0.2)}s` }}>

@@ -7,7 +7,7 @@ import Card from '../components/Posts/Card';
 import { useState, useEffect } from 'react';
 import { BiPlus } from 'react-icons/bi';
 
-const PostList = () => {
+const PostList = ({text, setText}: {text: string | null, setText: (text: string | null) => void}) => {
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
   const [isDeleteModalClosing, setIsDeleteModalClosing] = useState(false);
   const [postToDelete, setPostToDelete] = useState<Post | null>(null);
@@ -17,6 +17,7 @@ const PostList = () => {
   const [error, setError] = useState<string | null>(null);
   const [showModal, setShowModal] = useState(false);
   const [posts, setPosts] = useState<Post[]>([]);
+  const [postsOriginal, setPostsOriginal] = useState<Post[]>([]);
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -26,6 +27,27 @@ const PostList = () => {
     title: '',
     body: '',
   });
+
+  const filter = () => {
+    if(text && postsOriginal.length > 0) {
+      let posts: Post[] = [];
+      postsOriginal.forEach(post => {
+        if(post.title.toLowerCase().includes(text.toLowerCase())) {
+          posts.push(post);
+        }
+        else if(post.body.toLowerCase().includes(text.toLowerCase())) {
+          posts.push(post);
+        }
+      });
+      setPosts(posts);
+    } else {
+      setPosts(postsOriginal);
+    }
+  };
+
+  useEffect(() => {
+    filter();
+  }, [text, postsOriginal]);
 
   useEffect(() => {
     fetchData();
@@ -40,6 +62,7 @@ const PostList = () => {
       ]);
       setPosts(postsData);
       setUsers(usersData);
+      setPostsOriginal(postsData);
       setError(null);
     } catch (err) {
       setError('Veriler yüklenirken hata oluştu');
@@ -53,6 +76,7 @@ const PostList = () => {
     try {
       const data = await apiService.getPosts(userId);
       setPosts(data);
+      setPostsOriginal(data);
       setError(null);
     } catch (err) {
       setError('Postlar yüklenirken hata oluştu');
@@ -169,6 +193,7 @@ const PostList = () => {
       />
 
       <div className="container flex flex-col gap-6">
+        <input type="text" placeholder="Filtrele" className="w-full p-2 rounded-md border border-gray-500 text-white bg-transparent" value={text || ''} onChange={(e) => setText(e.target.value || null)} />
         <div className="filters">
           <h3 className="text-white text-lg font-semibold mb-4">Filtrele:</h3>
           <div className="flex flex-wrap gap-2">
